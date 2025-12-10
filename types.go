@@ -115,7 +115,9 @@ type Template struct {
 	Attributes  []Attribute   `json:"attributes"`
 	Description *BindingValue `json:"description"`
 	Expressions []Expression  `json:"expressions"`
-	Title       *BindingValue `json:"title"`
+	// Field added based on incident.io-request-verbose-test.json
+	IsPrivate bool          `json:"is_private"`
+	Title     *BindingValue `json:"title"`
 }
 
 // EmailOptions holds email-specific settings for an alert source.
@@ -154,8 +156,8 @@ type GetAlertSourceResponse struct {
 type CreateAlertSourceRequest struct {
 	Name         string        `json:"name"`
 	SourceType   string        `json:"source_type"`
-	EmailOptions *EmailOptions `json:"email_options"`
-	JiraOptions  *JiraOptions  `json:"jira_options"`
+	EmailOptions *EmailOptions `json:"email_options,omitempty"`
+	JiraOptions  *JiraOptions  `json:"jira_options,omitempty"`
 	Template     *Template     `json:"template"`
 }
 
@@ -169,8 +171,8 @@ type CreateAlertSourceResponse struct {
 type UpdateAlertSourceRequest struct {
 	Name         string        `json:"name"`
 	SourceType   string        `json:"source_type"`
-	EmailOptions *EmailOptions `json:"email_options"`
-	JiraOptions  *JiraOptions  `json:"jira_options"`
+	EmailOptions *EmailOptions `json:"email_options,omitempty"`
+	JiraOptions  *JiraOptions  `json:"jira_options,omitempty"`
 	Template     *Template     `json:"template"`
 }
 
