@@ -1,10 +1,12 @@
 package incidentio
 
 // BindingValue represents a literal or reference value used in templates.
+// Changed fields to pointers (*string) to allow distinguishing between "missing" (nil)
+// and "empty string" (""). This allows serializing {"literal": ""} correctly.
 type BindingValue struct {
-	Label     string `json:"label,omitempty"`     // Optional label for the value
-	Literal   string `json:"literal,omitempty"`   // Optional literal value for static values
-	Reference string `json:"reference,omitempty"` // Optional reference for dynamic values
+	Label     *string `json:"label,omitempty"`
+	Literal   *string `json:"literal,omitempty"`
+	Reference *string `json:"reference,omitempty"`
 }
 
 // Binding represents a single or array of binding values.
@@ -92,22 +94,24 @@ type Navigate struct {
 
 // Operation is a single operation within an expression.
 type Operation struct {
-	Branches      *Branches `json:"branches"`
-	Filter        *Branches `json:"filter"`
-	Navigate      *Navigate `json:"navigate"`
+	Branches      *Branches `json:"branches,omitempty"`
+	Filter        *Branches `json:"filter,omitempty"`
+	Navigate      *Navigate `json:"navigate,omitempty"`
 	OperationType string    `json:"operation_type"`
-	Parse         *Parse    `json:"parse"`
-	Returns       Returns   `json:"returns"`
+	Parse         *Parse    `json:"parse,omitempty"`
+	// Changed to pointer to hide it when not populated (matches unparsed.json)
+	Returns *Returns `json:"returns,omitempty"`
 }
 
 // Expression is a template expression to derive values.
 type Expression struct {
-	ElseBranch    *ElseBranch `json:"else_branch"`
-	Label         string      `json:"label"`
-	Operations    []Operation `json:"operations"`
-	Reference     string      `json:"reference"`
-	Returns       Returns     `json:"returns"`
-	RootReference string      `json:"root_reference"`
+	ElseBranch *ElseBranch `json:"else_branch,omitempty"`
+	Label      string      `json:"label"`
+	Operations []Operation `json:"operations"`
+	Reference  string      `json:"reference"`
+	// Changed to pointer to hide it when not populated (matches unparsed.json)
+	Returns       *Returns `json:"returns,omitempty"`
+	RootReference string   `json:"root_reference"`
 }
 
 // Template defines the structure for creating incidents from alerts.
@@ -115,9 +119,8 @@ type Template struct {
 	Attributes  []Attribute   `json:"attributes"`
 	Description *BindingValue `json:"description"`
 	Expressions []Expression  `json:"expressions"`
-	// Field added based on incident.io-request-verbose-test.json
-	IsPrivate bool          `json:"is_private"`
-	Title     *BindingValue `json:"title"`
+	IsPrivate   bool          `json:"is_private"`
+	Title       *BindingValue `json:"title"`
 }
 
 // EmailOptions holds email-specific settings for an alert source.
@@ -152,7 +155,6 @@ type GetAlertSourceResponse struct {
 }
 
 // CreateAlertSourceRequest represents the request to create an alert source.
-// The fields here should match what the API expects for creation.
 type CreateAlertSourceRequest struct {
 	Name         string        `json:"name"`
 	SourceType   string        `json:"source_type"`
@@ -167,7 +169,6 @@ type CreateAlertSourceResponse struct {
 }
 
 // UpdateAlertSourceRequest represents the request to update an alert source.
-// Using pointers and `omitempty` allows for partial updates (PUT).
 type UpdateAlertSourceRequest struct {
 	Name         string        `json:"name"`
 	SourceType   string        `json:"source_type"`
