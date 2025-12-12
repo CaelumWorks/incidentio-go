@@ -89,7 +89,7 @@ type Parse struct {
 // Navigate defines a navigation operation.
 type Navigate struct {
 	Reference      string `json:"reference"`
-	ReferenceLabel string `json:"reference_label"`
+	ReferenceLabel string `json:"reference_label,omitempty"`
 }
 
 // Operation is a single operation within an expression.
